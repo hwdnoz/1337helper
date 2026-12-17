@@ -1,4 +1,4 @@
-.PHONY: help local local-v1 local-v2 local-stop up down logs test test-live build
+.PHONY: help local local-v1 local-v2 local-stop up down logs test test-live build system-design machine-learning fde test-practice test-system-design
 
 .DEFAULT_GOAL := help
 
@@ -17,6 +17,10 @@ help:
 	@echo "  make local          - Start V2 · Coding Interview Practice (default)"
 	@echo "  make local-v2       - Start V2 · Coding Interview Practice"
 	@echo "  make local-v1       - Start V1 · Code Runner (original)"
+	@echo "  make system-design  - Start System Design Practice on port 3201"
+	@echo "  make machine-learning - Start ML Engineering Practice on port 3201"
+	@echo "  make fde            - Start Forward Deployed Engineering on port 3201"
+	@echo "  make test-practice  - Check all three interview tracks and build the UI"
 	@echo "  make local-stop     - Stop local processes"
 	@echo "  make build          - Build the V2 frontend"
 	@echo "  make test           - Run API and practice tests"
@@ -64,3 +68,9 @@ test:
 
 test-live:
 	@bash $(V2)/backend-python/tests/test_api.sh http://localhost:3102
+
+system-design machine-learning fde:
+	@$(MAKE) -C practice-engine local PRACTICE_TRACK=$@
+
+test-practice test-system-design:
+	@$(MAKE) -C practice-engine test

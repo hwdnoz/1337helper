@@ -1,0 +1,13 @@
+{
+  "name": "system-design-practice",
+  "private": true,
+  "type": "module",
+  "scripts": { "build": "vite build", "dev": "vite --host 127.0.0.1" },
+  "dependencies": {
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "lucide-react": "^0.468.0",
+    "@fontsource-variable/dm-sans": "^5.1.0"
+  },
+  "devDependencies": { "vite": "^6.0.5" }
+}

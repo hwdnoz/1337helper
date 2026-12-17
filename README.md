@@ -1,4 +1,19 @@
-# Coding Interview Practice
+# Engineering Interview Practice
+
+Four practice tracks live in this repository. Choose one from the project root.
+
+| Track | What you practice | Command |
+| --- | --- | --- |
+| [Coding](./v2-coding-interview-practice/) | Recognize a pattern, write Python and run ten cases | `make local` |
+| [System Design](./system-design-practice/) | Size services and explain tradeoffs under a traffic spike | `make system-design` |
+| [Machine Learning Engineering](./machine-learning-engineering-practice/) | Calculate losses and gradients, design retrieval systems and evaluate agents | `make machine-learning` |
+| [Forward Deployed Engineering](./forward-deployed-engineering-practice/) | Lead discovery, propose a pilot, select a KPI and decide on rollout | `make fde` |
+
+The coding app runs on [port 3101](http://localhost:3101). The three new tracks share [one React and Flask app](./practice-engine/) on [port 3201](http://127.0.0.1:3201). Run one of their commands, then switch tracks using the title menu. Each track has 21 core exercises. ML Engineering adds 21 [math and loss questions](http://127.0.0.1:3201/#machine-learning/math). Progress, confidence and notes stay in this browser. Use Ctrl+C to stop the server.
+
+Install Make, Python 3.11+ and Node.js 20+ with npm. The first launch installs dependencies. Lessons, quizzes and scored reviews need no model key. Run `make test-practice` to build and check the three new tracks.
+
+## Coding project history
 
 | Version | Source | Start from the repository root |
 | --- | --- | --- |
