@@ -1,5 +1,14 @@
 import { useState } from 'react'
-import { patterns, exercises, byNumber } from './curriculum'
+import { patterns, byNumber } from './curriculum'
+
+import { ArrowLeft, ArrowRight, Hash, MoveHorizontal, PanelsTopLeft, Search, Layers3, GitFork, Workflow } from 'lucide-react'
+import { Library, StepCaption } from '@practice/Practice'
+
+const topics = patterns.map(p=>({
+  name:p.name, idea:p.lesson,
+  cases:p.problems.map(problem=>({id:problem.number, name:problem.title, subtitle:problem.difficulty}))
+}))
+const icons = [Hash, MoveHorizontal, PanelsTopLeft, Search, Layers3, GitFork, Workflow]
 
 const demos = [
   [['3','8','5','3'], [[0],[0,1],[0,1,2],[0,3]], [
@@ -25,53 +34,22 @@ function Walkthrough({ index }) {
     <div className={'tiles' + (index === 5 ? ' graph' : '')}>
       {values.map((value, i) => <span key={i} className={highlights[step].includes(i) ? 'lit' : ''}>{value}</span>)}
     </div>
-    <p aria-live="polite">{captions[step]}</p>
-    <div className="stepper">
-      <button aria-label="Previous step" disabled={!step} onClick={() => setStep(step - 1)}>←</button>
-      <span>Step {step + 1} of {captions.length}</span>
-      <button aria-label={step === captions.length - 1 ? 'Replay' : 'Next step'} onClick={() => setStep((step + 1) % captions.length)}>{step === captions.length - 1 ? '↻' : '→'}</button>
-    </div>
+    <StepCaption steps={captions} step={step} go={setStep}/>
   </div>
 }
 
-export default function PatternGuide({ index, select, progress, open, quiz, busy }) {
-  const active = patterns[index]
+export default function PatternGuide({ index, select, progress, open, busy, children }) {
   const extra = Object.keys(progress).filter(id => !byNumber[id] && progress[id].status !== 'Not attempted')
-  const count = problems => problems.filter(p => progress[p.number]?.status === 'Completed').length
-  const completed = count(exercises)
-  const started = exercises.filter(p => progress[p.number]?.status === 'Started').length
-  return <div className="study-layout">
-    <aside className="study-path">
-      <h2>7 core patterns</h2>
-      <p>{completed} of {exercises.length} completed · {started} started</p>
-      <progress max={exercises.length} value={completed} aria-label="Problems completed" />
-      <nav aria-label="Patterns">{patterns.map((pattern, i) =>
-        <button key={pattern.name} aria-current={index === i ? 'true' : undefined} onClick={() => select(i)}>
-          <span>{pattern.name}</span><small>{count(pattern.problems)}/3</small>
-        </button>)}</nav>
-      <button className="quiz-link" disabled={!!busy} onClick={quiz}>Pattern quiz <span>↗</span></button>
-    </aside>
-    <section className="study-main">
-      <div className="lesson">
-        <div><p className="lesson-cue">{active.cue}</p><h2>{active.name}</h2><p>{active.lesson}</p></div>
-        <Walkthrough key={index} index={index} />
-      </div>
-      <div className="exercise-heading"><h3>Practice problems</h3><span>{count(active.problems)} of 3 complete</span></div>
-      <div className="exercise-list">{active.problems.map(p => {
-        const record = progress[p.number]
-        return <button disabled={!!busy} key={p.number} onClick={() => open(p.number)}>
-          <span className="exercise-number">#{p.number}</span>
-          <span className="exercise-title">{p.title}<small>{p.difficulty}{record?.confidence && ' · ' + record.confidence}</small></span>
-          <span className="problem-status" data-status={record?.status}>{record?.status || 'Not attempted'}</span>
-          <span aria-hidden="true">→</span>
-        </button>
-      })}</div>
+  return <Library title="Coding patterns" topics={topics} active={index} select={select}
+    icons={icons} progress={progress} heading="Practice problems" open={open}
+    busy={busy} badge={item=>'#'+item.id} extra={<>
+      {children}
       {extra.length > 0 && <details className="extra-practice"><summary>Other problems ({extra.length})</summary>
         {extra.map(id => <button key={id} onClick={() => open(id)} disabled={busy}>#{id} · {progress[id].status}</button>)}
       </details>}
-      <p className="local-note">Progress and confidence are saved in this browser.</p>
-    </section>
-  </div>
+    </>}>
+    <Walkthrough key={index} index={index}/>
+  </Library>
 }
 
 function shuffle(items) {
@@ -99,24 +77,26 @@ export function PatternQuiz({ review, exit }) {
   const prompt = questions[round]
   const picked = answers[round]
   const score = answers.filter((answer, i) => answer === questions[i].pattern).length
-  return <section className="recognition">
-    <button className="back-link" onClick={exit}>← Patterns</button>
+  return <main className="quiz frame">
+    <button className="plain" onClick={exit}><ArrowLeft/> All patterns</button>
+    <section className="paper">
     {prompt ? <>
-      <p>Pattern quiz · {round + 1} of {questions.length}</p>
-      <h2>Which pattern fits best?</h2>
-      <p className="scenario">{prompt.question}</p>
-      <div className="quiz-options">{patterns.map(option =>
-        <button key={option.name} disabled={!!picked} data-result={picked && (option === prompt.pattern ? 'right' : option === picked ? 'wrong' : '')}
+      <small className="eyebrow">Pattern quiz · {round + 1} of {questions.length}</small>
+      <h1>Which pattern fits best?</h1>
+      <p className="question">{prompt.question}</p>
+      <div className="options">{patterns.map(option =>
+        <button key={option.name} disabled={!!picked} className={!picked?'':option===prompt.pattern?'correct':option===picked?'wrong':''}
           onClick={() => setAnswers([...answers, option])}>{option.name}</button>)}</div>
       {picked && <div role="status"><h3>{picked === prompt.pattern ? 'Correct' : 'Best fit'} · {prompt.pattern.name}</h3>
         {prompt.problem && <strong>#{prompt.problem.number} · {prompt.problem.title}</strong>}
-        <p>{prompt.reason}</p><button onClick={() => setRound(round + 1)}>{round === 6 ? 'See score' : 'Next question'} →</button></div>}
+        <p>{prompt.reason}</p><button className="primary" onClick={() => setRound(round + 1)}>{round === 6 ? 'See score' : 'Next question'} <ArrowRight/></button></div>}
     </> : <>
-      <h2>{score} of 7 recognized</h2>
+      <h1>{score} of 7 recognized</h1>
       <p>{score === 7 ? 'You recognized all seven patterns.' : 'Review the patterns you missed.'}</p>
-      {questions.map(({ pattern: item }, i) => item !== answers[i] &&
-        <button className="review-pattern" key={item.name} onClick={() => review(patterns.indexOf(item))}>{item.name} →</button>)}
-      <button onClick={() => { setAnswers([]); setRound(0); setQuestions(quizRound()) }}>Try again</button>
+      <div className="options">{questions.map(({ pattern: item }, i) => item !== answers[i] &&
+        <button className="review-pattern" key={item.name} onClick={() => review(patterns.indexOf(item))}>{item.name} <ArrowRight/></button>)}</div>
+      <button className="primary" onClick={() => { setAnswers([]); setRound(0); setQuestions(quizRound()) }}>Try again</button>
     </>}
-  </section>
+    </section>
+  </main>
 }

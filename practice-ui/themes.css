@@ -1,0 +1,24 @@
+/* Each path has one palette. Success and error colors stay consistent across paths. */
+[data-track="coding"] {
+  --ink:#12352f; --accent:#106955; --deep:#0b4036; --glow:#99efc9;
+  --soft:#dbf3e8; --fog:#f4f8f5;
+}
+[data-track="system-design"] {
+  --ink:#152f54; --accent:#225bbc; --deep:#123969; --glow:#95d8ff;
+  --soft:#dcecff; --fog:#f4f7fc;
+}
+[data-track="machine-learning"] {
+  --ink:#30234f; --accent:#6840b2; --deep:#402975; --glow:#dcc1ff;
+  --soft:#ece4ff; --fog:#f8f6fc;
+}
+[data-track="fde"] {
+  --ink:#47261f; --accent:#a34018; --deep:#652b1c; --glow:#ffc58e;
+  --soft:#ffe6d5; --fog:#fcf7f3;
+}
+[data-track] {
+  --sub:color-mix(in srgb,var(--ink) 55%,#86878c);
+  --line:color-mix(in srgb,var(--ink) 16%,white);
+  --tint:color-mix(in srgb,var(--soft) 55%,white);
+  --edge:color-mix(in srgb,var(--accent) 45%,white);
+  --light:color-mix(in srgb,var(--glow) 40%,white);
+}

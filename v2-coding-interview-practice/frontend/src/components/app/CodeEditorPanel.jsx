@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import CodeMirror from '@uiw/react-codemirror'
+import CodeMirror, { EditorView } from '@uiw/react-codemirror'
 import { python } from '@codemirror/lang-python'
 import { vim } from '@replit/codemirror-vim'
 
-const pythonMode = [python()]
+const pythonMode = [python(), EditorView.lineWrapping]
 const vimMode = [vim(), ...pythonMode]
 
 export default function CodeEditorPanel({ editor, code, onChange, busy }) {

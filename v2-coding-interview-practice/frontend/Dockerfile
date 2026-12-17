@@ -10,6 +10,7 @@ RUN npm install
 
 # application
 COPY . .
+COPY --from=practice-ui . /practice-ui
 
 # note: gets overridden if docker compose has arg
 ARG VITE_API_URL=http://localhost:4102

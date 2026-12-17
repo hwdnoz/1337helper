@@ -1,13 +1,14 @@
 import React, { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowRight, ArrowLeft, ArrowUpRight, ChevronLeft, ChevronRight, Settings2,
+import { ArrowRight, ArrowLeft, ArrowUpRight,
   Network, Layers3, Database, GitFork, ListOrdered, Copy, Gauge, Search, Server,
-  ArrowDownUp, RotateCcw, BookOpen, Link, ShoppingBag, UserRound, Radio, Headphones,
-  Mail, Receipt, Image, Activity, Building, Truck, Wallet, Heart, Music, Puzzle,
-  UserPlus, FileDown, Library, Package, FileText, X, CircleCheck, CircleDashed, UsersRound,
+  ArrowDownUp, RotateCcw, Link, ShoppingBag, UserRound, Radio, Headphones,
+  Mail, Receipt, Image, Activity, Building, Truck, Wallet, Heart, Music, Puzzle, CircleCheck,
+  UserPlus, FileDown, Library as LibraryIcon, Package, FileText, UsersRound,
   ChartNoAxesCombined, Workflow, BookOpenCheck, ListChecks, Box, MessagesSquare,
-  ChartSpline, Sigma, TrendingDown, Scale, Dices, MoveUpRight, Target, Calculator } from 'lucide-react'
+  ChartSpline, Sigma, TrendingDown, Scale, Dices, MoveUpRight, Target } from 'lucide-react'
 import '@fontsource-variable/dm-sans/index.css'
+import { KeySettings, Library, PracticeHeader, StepCaption } from '@practice/Practice'
 import Studio from './Studio'
 import './style.css'
 import { MathExercise, MathPlot, MathQuiz } from './MathPractice'
@@ -20,16 +21,13 @@ const topicIcons = {
   fde:[MessagesSquare,ChartNoAxesCombined,ListChecks,Workflow,UsersRound,BookOpenCheck,Activity]
 }
 const caseIcons = [Link, ShoppingBag, UserRound, Wallet, Radio, Headphones, Mail, Receipt,
-  Image, Activity, Building, Truck, ArrowDownUp, Heart, Music, Puzzle, UserPlus, FileDown,
-  Library, Package, FileText]
+  Image, Activity, Building, Truck, ArrowDownUp, Heart, Music, UserPlus, FileDown,
+  LibraryIcon, Package, FileText]
 const storage = 'interview-practice.1'
 const keyName = 'interview-practice.gemini'
 const read = (key, session = false) => {
   try { return JSON.parse((session ? sessionStorage : localStorage).getItem(key)) } catch { return null }
 }
-const done = d => d?.status === 'Completed'
-const pad = i => String(i + 1).padStart(2, '0')
-
 function Walkthrough({ pattern }) {
   const [step, go] = useState(0)
   const branched = ['balance', 'replica', 'shard', 'rate'].includes(pattern.id)
@@ -54,14 +52,7 @@ function Walkthrough({ pattern }) {
         </g>
       })}
     </svg>
-    <div className="demo-caption">
-      <div className="step-controls">
-        <button aria-label="Previous step" onClick={()=>go(step-1)} disabled={step===0}><ChevronLeft/></button>
-        <span>{step+1}/3</span>
-        <button aria-label={step===2?'Replay':'Next step'} onClick={()=>go((step+1)%3)}>{step===2?<RotateCcw/>:<ChevronRight/>}</button>
-      </div>
-      <p aria-live="polite">{pattern.steps[step]}</p>
-    </div>
+    <StepCaption steps={pattern.steps} step={step} go={go}/>
   </div>
 }
 
@@ -69,52 +60,23 @@ function LibraryView({ patterns, active, progress, navigate, track, math }) {
   const pattern = patterns[active]
   const icons = math ? topicIcons.math : topicIcons[track]
   const prefix = math ? 'math/' : ''
-  const count = p => p.cases.filter(c=>done(progress[c.id])).length
-  const completed = patterns.reduce((n,p)=>n+count(p),0)
-  const total = patterns.flatMap(p=>p.cases).length
-  return <main className="library frame">
-    <aside className="rail">
-      {track==='machine-learning' && <div className="ml-section" role="group" aria-label="ML section">
-        <button aria-pressed={!math} onClick={()=>navigate('')}>Systems</button>
-        <button aria-pressed={math} onClick={()=>navigate('math')}>Math &amp; losses</button>
-      </div>}
-      <div className="rail-top"><h2>{math?'ML math':track==='fde'?'Client skills':track==='machine-learning'?'ML patterns':'Design patterns'}</h2><small>{completed} / {total}</small></div>
-      <progress max={total} value={completed} aria-label="Completed scenarios"/>
-      {math && <select className="math-picker" aria-label="Math topic" value={pattern.id}
-        onChange={e=>navigate('math/'+e.target.value)}>
-        {patterns.map(p=><option value={p.id} key={p.id}>{p.name} · {count(p)}/{p.cases.length}</option>)}
-      </select>}
-      <nav aria-label={math?'Math topics':'Design patterns'} className={math?'math-nav':''}>
-        {patterns.map((p,i)=>{
-          const Icon = icons[i]
-          return <button key={p.id} aria-current={i===active?'page':undefined} onClick={()=>navigate(prefix+p.id)}>
-            <Icon/>{p.name}<span>{count(p)===3 ? <CircleCheck/> : count(p)+'/3'}</span></button>
-        })}
-      </nav>
-      <p className="storage"><Database/> Progress saved in this browser</p>
-    </aside>
-    <section className="lessons">
-      <div className="hero">
-        <div className="intro">
-          <small className="eyebrow">{math?'Math topic':track==='fde'?'Skill':'Pattern'} {pad(active)} / 07</small>
-          <h1>{pattern.name}</h1>
-          <p>{pattern.idea}</p>
-        </div>
-        {math ? <MathPlot key={pattern.id} topic={pattern.id}/> : <Walkthrough key={pattern.id} pattern={pattern}/>}
-      </div>
-      <div className="case-heading"><h2>{math?'Practice questions':'Practice scenarios'}</h2><span>{count(pattern)} of 3 completed</span></div>
-      <div className="cards">{pattern.cases.map((c,i)=>{
-        const Icon = track==='system-design'?caseIcons[active*3+i]:icons[active]
-        const record = progress[c.id]
-        return <button key={c.id} onClick={()=>navigate(prefix+pattern.id+'/'+c.id)}>
-          <span className={'symbol tone'+i}><Icon/></span>
-          <span className="name">{c.name}<span>{c.subtitle || c.metric || c.load[0][1].toLocaleString('en-US')+' '+c.load[0][0].toLowerCase()}{record?.confidence && ' · '+record.confidence}</span></span>
-          <span className="status" data-value={record?.status}>{done(record)?<CircleCheck/>:<CircleDashed/>}{record?.status||'Not attempted'}</span>
-          <ArrowRight/>
-        </button>
-      })}</div>
-    </section>
-  </main>
+  const title = math ? 'ML math' : track==='fde' ? 'Client skills' : track==='machine-learning' ? 'ML patterns' : 'Design patterns'
+  const section = track==='machine-learning' && <div className="ml-section" role="group" aria-label="ML section">
+    <button aria-pressed={!math} onClick={()=>navigate('')}>Systems</button>
+    <button aria-pressed={math} onClick={()=>navigate('math')}>Math &amp; losses</button>
+  </div>
+  const topics = patterns.map(p=>({...p, cases:p.cases.map(c=>({...c,
+    subtitle:c.subtitle || c.metric || c.load[0][1].toLocaleString('en-US')+' '+c.load[0][0].toLowerCase()
+  }))}))
+  return <Library title={title} topics={topics} active={active} select={i=>navigate(prefix+patterns[i].id)}
+    icons={icons} progress={progress} heading={math?'Practice questions':'Practice scenarios'}
+    kind={math?'Math topic':track==='fde'?'Skill':'Pattern'} section={section}
+    open={id=>navigate(prefix+pattern.id+'/'+id)} badge={(_,i)=>{
+      const Icon = track==='system-design' ? caseIcons[active*3+i] : icons[active]
+      return <Icon/>
+    }}>
+    {math ? <MathPlot key={pattern.id} topic={pattern.id}/> : <Walkthrough key={pattern.id} pattern={pattern}/>}
+  </Library>
 }
 
 function shuffle(list) {
@@ -164,21 +126,6 @@ function Quiz({patterns,navigate}) {
   </main>
 }
 
-function KeySettings({close,apiKey,save,model}) {
-  const [draft,edit] = useState(apiKey)
-  return <dialog ref={element=>{if(element && !element.open)element.showModal()}} onCancel={close} aria-labelledby="settings-title">
-    <div className="row"><h2 id="settings-title">AI coach settings</h2><button aria-label="Close" onClick={close}><X/></button></div>
-    <p>Lessons, quizzes and design reviews work without a key. The optional coach uses {model}.</p>
-    <p>Sending a question shares this scenario, design, notes and recent chat with Gemini through the local backend. Your key stays in this tab’s session storage.</p>
-    <form onSubmit={e=>{e.preventDefault(); save(draft.trim())}}>
-      <label>Gemini API key<input type="password" autoComplete="off" value={draft} onChange={e=>edit(e.target.value)}/></label>
-      <div className="row"><a href="https://aistudio.google.com/apikey" rel="noreferrer" target="_blank">Get a key ↗</a>
-      {apiKey && <button type="button" onClick={()=>save('')}>Clear key</button>}
-      <button className="primary" disabled={!draft.trim()}>Save key</button></div>
-    </form>
-  </dialog>
-}
-
 function App() {
   const [catalog,load] = useState(null)
   const [error,fail] = useState(false)
@@ -210,7 +157,7 @@ function App() {
   const selected = catalog?.tracks[track]
   useEffect(()=>{if(selected) document.title=selected.name+' Practice'},[selected])
   const navigate = path=>{ location.hash=track+(path?'/'+path:'') }
-  if(!catalog) return <main className="frame waiting">{error ? 'Unable to load lessons. Start the backend with make system-design and refresh.' : 'Loading patterns…'}</main>
+  if(!catalog) return <main data-track="system-design" className="practice frame waiting">{error ? 'Unable to load lessons. Start the backend with make system-design and refresh.' : 'Loading patterns…'}</main>
   const math = track==='machine-learning' && path[0]==='math'
   const [current,slug] = math ? path.slice(1) : path
   const patterns = math ? selected.math : selected.patterns
@@ -226,20 +173,10 @@ function App() {
   function update(patch) {
     setProgress(prev=>({...prev,[slug]:{...prev[slug],...patch}}))
   }
-  return <>
-    <header className="topbar"><div className="frame">
-      <div className="track-switch">
-        <button aria-label="Track home" className="brand plain" onClick={()=>navigate('')}><span><Network/></span></button>
-        <select aria-label="Practice track" value={track} onChange={e=>{location.hash=e.target.value}}>
-          {Object.entries(catalog.tracks).map(([id,t])=><option key={id} value={id}>{t.name} Practice</option>)}
-        </select>
-      </div>
-      <nav aria-label="App navigation">
-        <button className="plain" onClick={()=>navigate(current==='quiz' ? (math?'math':'') : (math?'math/quiz':'quiz'))}>
-          {current==='quiz'?<><BookOpen/> {math?'Math topics':'Patterns'}</>:math?<><Calculator/> Math quiz</>:<><Puzzle/> Pattern quiz</>}</button>
-        <button aria-label="AI settings" title="AI settings" onClick={()=>show(true)}><Settings2/><span>AI settings</span></button>
-      </nav>
-    </div></header>
+  const base = math ? 'math' : ''
+  return <div className="practice" data-track={track}>
+    <PracticeHeader track={track} home={()=>navigate(base)} quiz={()=>navigate(math?'math/quiz':'quiz')}
+      inQuiz={current==='quiz'} math={math} settings={()=>show(true)}/>
     {warning && <div role="alert">{warning}</div>}
     {math && current==='quiz' ? <MathQuiz topics={patterns} navigate={navigate} shuffle={shuffle}/> :
       current==='quiz' ? <Quiz key={track} patterns={patterns} navigate={navigate}/> :
@@ -249,7 +186,7 @@ function App() {
         draft={progress[slug]||{}} update={update} apiKey={apiKey} settings={()=>show(true)}/> :
       <LibraryView patterns={patterns} active={active} progress={progress} navigate={navigate} track={track} math={math}/>}
     {settings && <KeySettings close={()=>show(false)} save={save} apiKey={apiKey} model={model}/>}
-  </>
+  </div>
 }
 
 createRoot(document.getElementById('root')).render(<App/>)

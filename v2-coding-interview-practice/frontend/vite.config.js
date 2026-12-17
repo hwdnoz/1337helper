@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import viteCompression from 'vite-plugin-compression'
@@ -5,6 +6,10 @@ import { imagetools } from 'vite-imagetools'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 export default defineConfig({
+  resolve: {
+    alias: { '@practice': fileURLToPath(new URL('../../practice-ui', import.meta.url)) },
+    dedupe: ['react', 'lucide-react']
+  },
   plugins: [
     react(),
     // Compress assets with gzip
@@ -33,6 +38,7 @@ export default defineConfig({
     })
   ],
   server: {
+    fs: { allow: ['.', '../../practice-ui'] },
     port: 3101,
     strictPort: true,
     host: '0.0.0.0', // allow access from outside container

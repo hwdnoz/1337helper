@@ -26,6 +26,8 @@ services:
     build:
       context: ./v2-coding-interview-practice/frontend
       dockerfile: Dockerfile
+      additional_contexts:
+        practice-ui: ./practice-ui
       args:
         VITE_API_URL: http://localhost:3102
         MODE: ${FRONTEND_MODE:-dev}
@@ -34,6 +36,7 @@ services:
     volumes:
       - ./v2-coding-interview-practice/frontend:/app
       - /app/node_modules
+      - ./practice-ui:/practice-ui:ro
     environment:
       - VITE_API_URL=http://localhost:3102
       - MODE=${FRONTEND_MODE:-dev}

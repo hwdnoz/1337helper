@@ -5,10 +5,11 @@ import { patterns, byNumber } from './components/app/curriculum'
 import PatternGuide, { PatternQuiz } from './components/app/PatternGuide'
 import CaseResults from './components/app/CaseResults'
 import { API_URL } from './config'
-import { addApiKeyToBody, hasApiKey } from './utils/apiKeyManager'
-import Header from './components/app/Header'
+import { addApiKeyToBody, hasApiKey, getApiKey, setApiKey, clearApiKey } from './utils/apiKeyManager'
+import { Link } from 'react-router-dom'
+import '@fontsource-variable/dm-sans/index.css'
+import { PracticeHeader, KeySettings } from '@practice/Practice'
 import LeetCodeInput from './components/app/LeetCodeInput'
-import SettingsModal from './components/app/SettingsModal'
 import './App.css'
 import './styles/runner.css'
 
@@ -90,25 +91,39 @@ function App() {
     }
   }
 
-  return <main className={`app runner learning-room ${page === 'practice' ? 'in-practice' : 'in-guide'}`}>
-    <Header onOpenSettings={() => setSettingsOpen(true)} hasApiKey={hasApiKey()}>
-      <LeetCodeInput key={problem?.number} number={problem?.number} onOpen={openProblem} busy={loading ? 'problem' : ''} />
-    </Header>
-    <SettingsModal isOpen={settingsOpen} onClose={() => setSettingsOpen(false)} />
+  return <div data-track="coding" className={'practice ' + (page==='practice'?'in-practice':'in-guide')}>
+    <PracticeHeader track="coding" home={()=>guide(index)} quiz={()=>setPage('quiz')}
+      inQuiz={page==='quiz'} settings={()=>setSettingsOpen(true)}>
+      <Link to="/admin">Admin</Link>
+    </PracticeHeader>
+    {settingsOpen && <KeySettings coding apiKey={getApiKey() || ''} close={()=>setSettingsOpen(false)}
+      save={value=>{
+        if (value) setApiKey(value)
+        else clearApiKey()
+        setSettingsOpen(false)
+      }}/>}
     {storageError && <p role="status">Browser storage unavailable. Progress lasts for this visit.</p>}
     {error && <div className="runner-error" role="alert">{error}<button onClick={() => setError('')}>Dismiss</button></div>}
     {page === 'patterns' && <PatternGuide index={index} select={setIndex} progress={progress} open={openProblem}
-      busy={loading} quiz={() => setPage('quiz')} />}
+      busy={loading}>
+      <LeetCodeInput key={problem?.number} number={problem?.number} onOpen={openProblem} busy={loading ? 'problem' : ''} />
+    </PatternGuide>}
     {page === 'quiz' && <PatternQuiz exit={() => guide(index)} review={guide} />}
     {page === 'practice' && <Practice key={problem.number + problem.signature} problem={problem} pattern={pattern}
       back={() => guide(pattern ? patterns.indexOf(pattern) : index)} settings={() => setSettingsOpen(true)}
+      picker={<LeetCodeInput number={problem.number} onOpen={openProblem} busy={loading ? 'problem' : ''}/>}
       drafts={drafts.current} record={progress[problem.number]} update={change => update(problem.number, change)} />}
-  </main>
+  </div>
 }
 
-function Practice({ problem, pattern, back, settings, drafts, record, update }) {
+function Practice({ problem, pattern, back, settings, picker, drafts, record, update }) {
   const draftKey = problem.number + problem.signature
-  const [code, setCode] = useState(drafts[draftKey] ?? problem.starter)
+  const storageKey = 'coding-interview-practice.draft.' + draftKey
+  const [code, setCode] = useState(() => {
+    // Switching to the other three paths unloads this app. Keep drafts local to the tab.
+    try { return drafts[draftKey] ?? sessionStorage.getItem(storageKey) ?? problem.starter }
+    catch { return drafts[draftKey] ?? problem.starter }
+  })
   const [output, setOutput] = useState(null)
   const currentOutput = output?.problem === problem ? output : null
   const [change, setChange] = useState(null)
@@ -133,6 +148,8 @@ function Practice({ problem, pattern, back, settings, drafts, record, update }) 
 
   function edit(value, source = null) {
     drafts[draftKey] = value
+    try { sessionStorage.setItem(storageKey, value) }
+    catch { setError('Unable to save this draft. Copy your code before switching paths.') }
     setCode(value)
     setSolutionSource(source)
     setOutput(null)
@@ -211,12 +228,13 @@ function Practice({ problem, pattern, back, settings, drafts, record, update }) 
   }
 
   return (
-    <div className={`practice-session${focusResults && tool !== 'code' ? ' runner-focused' : ''}`} data-tool={tool}>
+    <main className={`runner practice-session${focusResults && tool !== 'code' ? ' runner-focused' : ''}`} data-tool={tool}>
       <nav className="pane-switch practice-tools" aria-label="Practice tools">
         <button className="return-path" onClick={back}>← {pattern?.name || 'Patterns'}</button>
         {[['code', 'Python editor'], ['coaching', 'Coach'], ['tests', 'Cases (10)']].map(([view, label]) =>
           <button key={view} aria-pressed={tool === view} onClick={() => setTool(view)}>{label}</button>)}
         {tool !== 'code' && <button className="runner-expand" aria-pressed={focusResults} onClick={() => setFocusResults(!focusResults)}>{focusResults ? 'Restore split' : 'Widen panel'}</button>}
+        {picker}
       </nav>
 
       {error && <div className="runner-error" role="alert"><span>{error}</span><button type="button" className="secondary" onClick={() => setError('')}>Dismiss</button></div>}
@@ -262,7 +280,7 @@ function Practice({ problem, pattern, back, settings, drafts, record, update }) 
         </Suspense>}
       </section>}
       </div>
-    </div>
+    </main>
   )
 }
 

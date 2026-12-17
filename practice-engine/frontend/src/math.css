@@ -1,22 +1,21 @@
-.ml-section { display:grid; grid-template-columns: .85fr 1.15fr; padding:4px; gap:4px; margin-bottom:22px; border:1px solid var(--line); border-radius:12px; background:#e8eee7 }
+.ml-section { display:grid; grid-template-columns: .85fr 1.15fr; padding:4px; gap:4px; margin-bottom:22px; border:1px solid var(--line); border-radius:12px; background:var(--soft) }
 .ml-section button { padding:9px 3px; border:0; background:transparent; font-size:14px; border-radius:8px }
-.ml-section button[aria-pressed=true],.ml-section button[aria-pressed=true]:hover { background:var(--green); color:white }
-select.math-picker { display:none }
+.ml-section button[aria-pressed=true],.ml-section button[aria-pressed=true]:hover { background:var(--accent); color:white }
 .plot { padding:18px 20px 12px; gap:12px }
-.plot .line0 { color:#96f4c4 }
+.plot .line0 { color:var(--glow) }
 .plot .line1 { color:#ffc989 }
 .plot .legends { display:flex; justify-content:center; flex-wrap:wrap; gap:8px 16px; font-size:14px }
 .plot .legends span { display:inline-flex; align-items:center; gap:6px }
 .plot .legends span::before { content:''; display:block; background:currentColor; width:9px; height:9px; border-radius:50% }
 .plot .legends b,.plot output { font-variant-numeric:tabular-nums }
-.plot text { fill:#c5dbd1; font-size:12px }
-.plot .gridline { stroke:#aacdb751; stroke-dasharray:3 4 }
-.plot .cursor { stroke:#e0eae5b5; stroke-dasharray:3 2 }
+.plot text { fill:var(--light); font-size:12px }
+.plot .gridline { stroke:#ffffff42; stroke-dasharray:3 4 }
+.plot .cursor { stroke:#ffffffbb; stroke-dasharray:3 2 }
 .plot>svg { max-height:184px }
-.plot label { display:flex; align-items:center; gap:12px; padding:12px 0 4px; border-top:1px solid #ffffff24; font-size:14px; color:#ebf7ee }
-.plot input { flex:1; min-width:0; accent-color:#96f4c4 }
+.plot label { display:flex; align-items:center; gap:12px; padding:12px 0 4px; border-top:1px solid #ffffff24; font-size:14px; color:var(--light) }
+.plot input { flex:1; min-width:0; accent-color:var(--glow) }
 .plot output { min-width:34px; text-align:right }
-.math-studio .givens { padding:18px; margin:20px 0; white-space:pre-wrap; border-radius:12px; background:#153a32; color:#d5fbe7; font:15px/1.75 ui-monospace,monospace; overflow-wrap:anywhere }
+.math-studio .givens { padding:18px; margin:20px 0; white-space:pre-wrap; border-radius:12px; background:var(--deep); color:var(--light); font:15px/1.75 ui-monospace,monospace; overflow-wrap:anywhere }
 .math-studio .split { grid-template-columns:minmax(340px,.8fr) minmax(0,1.2fr) }
 .math-studio .brief h1 { font-size:clamp(29px,2.5vw,36px); letter-spacing:-1px; margin:10px 0 14px }
 .math-studio .read { padding:22px }
@@ -27,23 +26,21 @@ select.math-picker { display:none }
 .math-studio .numeric input { max-width:320px; padding:13px 15px; font-size:17px; font-variant-numeric:tabular-nums }
 .math-options legend { padding:0; font-size:17px; font-weight:650; margin:5px 0 10px }
 .math-options label { display:flex; align-items:center; gap:12px; cursor:pointer; margin-bottom:9px; padding:14px; border:1px solid var(--line); border-radius:10px; font-weight:510; line-height:1.35 }
-.math-options label:hover { border-color:#78aa97 }
-.math-options .chosen { border-color:#64a68e; background:#ebf8ef }
-.math-options input[type=radio] { margin:0; padding:0; width:17px; height:17px; flex-shrink:0; accent-color:var(--green) }
+.math-options label:hover { border-color:var(--edge) }
+.math-options .chosen { border-color:var(--edge); background:var(--soft) }
+.math-options input[type=radio] { margin:0; padding:0; width:17px; height:17px; flex-shrink:0; accent-color:var(--accent) }
 .math-feedback,.attempt-summary { overflow-wrap:anywhere }
 .math-feedback h2 { margin:10px 0 14px }
 .math-feedback h3 { font-size:17px; margin:20px 0 6px }
-.math-feedback ol { background:#f0f6f0; padding:15px 18px 15px 38px; margin:10px 0; line-height:1.55; border-radius:12px }
+.math-feedback ol { background:var(--tint); padding:15px 18px 15px 38px; margin:10px 0; line-height:1.55; border-radius:12px }
 .math-feedback li+li { margin-top:9px }
-.math-feedback li::marker { color:var(--green); font-weight:700 }
+.math-feedback li::marker { color:var(--accent); font-weight:700 }
 .math-feedback .checks { display:flex; flex-wrap:wrap; gap:8px 16px; margin-bottom:12px }
 .math-feedback .checks span { display:flex; align-items:center; gap:6px; font-size:14px; font-weight:650 }
-.math-feedback .right { color:var(--green) }
+.math-feedback .right { color:#116553 }
 .math-feedback .retry { color:#993f12 }
 .attempt-summary { display:grid; gap:6px; border-bottom:1px solid var(--line); padding-bottom:18px; margin-bottom:20px }
 @media (max-width:940px){
-  select.math-picker { display:block; padding:11px; margin:14px 0; font-weight:620; color:var(--green) }
-  .rail nav.math-nav { display:none }
   .math-studio .split { grid-template-columns:minmax(285px,.85fr) minmax(0,1.15fr) }
   .math-studio .read { padding:16px }
   .ml-section { margin-bottom:15px }
