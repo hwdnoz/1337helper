@@ -1,8 +1,8 @@
 # Shared interview practice app
 
-System Design, Machine Learning Engineering and Forward Deployed Engineering each own a curriculum and evaluation module. This directory houses the React interface, Flask API, review logic and optional Gemini coach. The earlier coding interview app runs independently.
+System Design, Machine Learning Engineering and Forward Deployed Engineering each own a curriculum and evaluation module. This directory houses the React interface, Flask API, review logic and optional Gemini coach. The coding app uses a separate server. Both frontends import the shared navigation, theme, lesson library and AI settings from [practice-ui](../practice-ui/).
 
-Run one of `make system-design`, `make machine-learning` or `make fde` from the repository root. Each command selects the initial track in the same service. Open [the app](http://127.0.0.1:3201), then use the title menu to change tracks. Stop with Ctrl+C. Use `make test-practice` from the repository root for the production UI build and API tests.
+Run `make practice` from the repository root for all four paths. To start this service independently, use `make system-design`, `make machine-learning` or `make fde`. Each command selects the initial track in the same service. Open [the app](http://127.0.0.1:3201), then use the header to change tracks. Stop with Ctrl+C. Use `make test-practice` from the repository root for the production UI build and API tests.
 
 ## How it works
 

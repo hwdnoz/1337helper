@@ -1,4 +1,4 @@
-.PHONY: help local local-v1 local-v2 local-stop up down logs test test-live build system-design machine-learning fde test-practice test-system-design
+.PHONY: help practice local local-v1 local-v2 local-stop up down logs test test-live build system-design machine-learning fde test-practice test-system-design
 
 .DEFAULT_GOAL := help
 
@@ -14,6 +14,7 @@ help:
 	@echo "Available commands:"
 	@echo ""
 	@echo "Local Development:"
+	@echo "  make practice       - Launch all four paths (open http://localhost:3101)"
 	@echo "  make local          - Start V2 · Coding Interview Practice (default)"
 	@echo "  make local-v2       - Start V2 · Coding Interview Practice"
 	@echo "  make local-v1       - Start V1 · Code Runner (original)"
@@ -31,6 +32,23 @@ help:
 	@echo "  make down           - Stop and remove docker-compose services"
 	@echo "  make logs           - Follow docker-compose logs"
 
+# Keep independent launch targets for people working on just one frontend.
+practice:
+	@echo "Interview Practice · http://localhost:3101 · Ctrl+C to stop"
+	@if curl -fs --max-time 2 http://localhost:3101/ | grep -q 'Coding Interview Practice' && curl -fs --max-time 2 http://localhost:3102/health >/dev/null; then \
+	  echo "Reusing the running coding app."; coding=running; \
+	fi; \
+	if curl -fs --max-time 2 http://127.0.0.1:3201/api/patterns | grep -q 'machine-learning'; then \
+	  echo "Reusing the running practice engine."; \
+	  if [ "$$coding" = running ]; then exit 0; fi; \
+	else \
+	  if lsof -nP -iTCP:3201 -sTCP:LISTEN; then echo "Port 3201 is busy."; exit 1; fi; \
+	  $(MAKE) -C practice-engine build || exit 1; \
+	  (cd practice-engine && exec backend-python/venv/bin/python backend-python/app.py) & engine_pid=$$!; \
+	  trap 'kill $$engine_pid 2>/dev/null || true' EXIT; \
+	fi; \
+	if [ "$$coding" = running ]; then wait $$engine_pid; else $(MAKE) local; fi
+
 local-v1: APP := $(V1)
 local-v1: EXTRA_IMPORT := , sklearn
 local local-v1 local-v2:
@@ -41,7 +59,7 @@ local local-v1 local-v2:
 	@echo "Starting $(APP)..."
 	@test -x $(APP)/backend-python/venv/bin/python || python3 -m venv $(APP)/backend-python/venv
 	@cd $(APP)/backend-python && (./venv/bin/python -c "import flask, google.genai, chromadb, llama_index.core$(EXTRA_IMPORT)" 2>/dev/null || ./venv/bin/python -m pip install -r requirements.txt)
-	@test -x $(APP)/frontend/node_modules/.bin/vite || npm --prefix $(APP)/frontend ci
+	@test -x $(APP)/frontend/node_modules/.bin/vite && test $(APP)/frontend/node_modules/.package-lock.json -nt $(APP)/frontend/package-lock.json || npm --prefix $(APP)/frontend ci
 	@(cd $(APP)/backend-python && exec ./venv/bin/python -m flask --app app run --debug --host 127.0.0.1 --port 3102) & backend_pid=$$!; \
 	 trap 'kill $$backend_pid 2>/dev/null || true' EXIT INT TERM; \
 	 cd $(APP)/frontend && npm run dev -- --host 127.0.0.1 --strictPort

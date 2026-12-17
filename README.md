@@ -1,6 +1,10 @@
 # Engineering Interview Practice
 
-Four practice tracks live in this repository. Choose one from the project root.
+Run `make practice` from the project root and open [Interview Practice](http://localhost:3101). Use the header to switch paths. On smaller screens, choose a path from the dropdown. Press **Ctrl+C** to stop the services started by this command. It reuses existing practice servers and leaves them running.
+
+Both frontends use the same [practice components](./practice-ui/Practice.jsx) and [theme palettes](./practice-ui/themes.css). LeetCode uses teal, System Design uses blue, ML Engineering uses violet and FDE uses burnt orange. Labels and icons identify each path independently of color.
+
+To start a single app, use the commands below.
 
 | Track | What you practice | Command |
 | --- | --- | --- |
@@ -9,7 +13,7 @@ Four practice tracks live in this repository. Choose one from the project root.
 | [Machine Learning Engineering](./machine-learning-engineering-practice/) | Calculate losses and gradients, design retrieval systems and evaluate agents | `make machine-learning` |
 | [Forward Deployed Engineering](./forward-deployed-engineering-practice/) | Lead discovery, propose a pilot, select a KPI and decide on rollout | `make fde` |
 
-The coding app runs on [port 3101](http://localhost:3101). The three new tracks share [one React and Flask app](./practice-engine/) on [port 3201](http://127.0.0.1:3201). Run one of their commands, then switch tracks using the title menu. Each track has 21 core exercises. ML Engineering adds 21 [math and loss questions](http://127.0.0.1:3201/#machine-learning/math). Progress, confidence and notes stay in this browser. Use Ctrl+C to stop the server.
+The coding app runs on [port 3101](http://localhost:3101). The three new tracks share [one React and Flask app](./practice-engine/) on [port 3201](http://127.0.0.1:3201). If the other app is offline, the path switcher shows its launch command. Each app has its own optional Gemini key setting. Each track has 21 core exercises. ML Engineering adds 21 [math and loss questions](http://127.0.0.1:3201/#machine-learning/math). Progress, confidence and notes stay in this browser. Use Ctrl+C to stop the server.
 
 Install Make, Python 3.11+ and Node.js 20+ with npm. The first launch installs dependencies. Lessons, quizzes and scored reviews need no model key. Run `make test-practice` to build and check the three new tracks.
 
@@ -57,10 +61,10 @@ Use this as a trusted local demo. The Python runner launches a child process wit
 
 1. Choose **Hash maps & sets** and step through the example. Open **Contains Duplicate**.
 2. Write a function in the editor. **Cases (10)** shows the inputs, expected results and why each example matters. **Run** checks all ten and expands failures.
-3. Set your confidence and mark the exercise **Completed** when ready. Progress is local to this browser. Drafts last while the practice app stays mounted.
+3. Set your confidence and mark the exercise **Completed** when ready. Progress is local to this browser. Code drafts stay in this browser tab for the session.
 4. Try **Pattern quiz**. Each round mixes four exercise statements with three other scenarios. Review missed patterns from the score screen.
 
-The built-in exercises and quiz need no API key. To use the Coach, request a solution or load another problem, enter a Gemini API key in **Settings**. The browser keeps the key in session storage. AI requests send the relevant content to Gemini via Flask. The backend records model prompts and responses in its local observability database.
+The built-in exercises and quiz need no API key. To use the Coach, request a solution or load another problem, enter a Gemini API key in **AI settings**. The browser keeps the key in session storage. AI requests send the relevant content to Gemini via Flask. The backend records model prompts and responses in its local observability database.
 
 ## Demonstrate the problem cache
 
