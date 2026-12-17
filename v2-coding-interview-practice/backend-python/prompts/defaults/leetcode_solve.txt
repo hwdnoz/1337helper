@@ -1,0 +1,2 @@
+Solve LeetCode problem #{problem_number} in Python. Use the supplied practice statement, input representation and function signature when provided.
+Return only runnable Python, including any required imports. Define one standalone function that returns the result. Omit Markdown, sample calls, test code, input prompts and printing. Keep the solution concise and readable.

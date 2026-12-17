@@ -1,15 +1,17 @@
+# The default Compose stack serves V2.
 services:
   # Backend service
   backend:
     build:
-      context: ./backend-${BACKEND_TYPE:-python}
+      context: ./v2-coding-interview-practice/backend-python
       dockerfile: Dockerfile
     environment:
       - PORT=3102
     env_file:
-      - .env
+      - path: .env
+        required: false
     volumes:
-      - ./backend-python/data:/app/data
+      - ./v2-coding-interview-practice/backend-python/data:/app/data
     ports:
       - "3102:3102"
     healthcheck:
@@ -22,7 +24,7 @@ services:
   # Frontend service
   frontend:
     build:
-      context: ./frontend
+      context: ./v2-coding-interview-practice/frontend
       dockerfile: Dockerfile
       args:
         VITE_API_URL: http://localhost:3102
@@ -30,7 +32,7 @@ services:
     ports:
       - "3101:3101"
     volumes:
-      - ./frontend:/app
+      - ./v2-coding-interview-practice/frontend:/app
       - /app/node_modules
     environment:
       - VITE_API_URL=http://localhost:3102

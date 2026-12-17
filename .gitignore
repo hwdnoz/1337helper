@@ -1,7 +1,9 @@
 venv/
 node_modules/
 .env
-backend-python/data/
+**/backend-python/data/*
+!**/backend-python/data/README.md
+.DS_Store
 *.db
 TODO.md
 docs/
@@ -9,5 +11,5 @@ __pycache__/
 *.pyc
 *.pyo
 *.pyd
-frontend/dist/
+**/frontend/dist/
 backups/

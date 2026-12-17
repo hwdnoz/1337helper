@@ -1,4 +1,4 @@
-.PHONY: help local local-stop up down logs docker-stop test
+.PHONY: help local local-v1 local-v2 local-stop up down logs test test-live build
 
 .DEFAULT_GOAL := help
 
@@ -6,35 +6,45 @@
 -include .env
 export
 
-BACKEND_TYPE ?= python
-BACKEND_SCALE ?= 1
+V1 := v1-code-runner
+V2 := v2-coding-interview-practice
+APP := $(V2)
 
 help:
 	@echo "Available commands:"
 	@echo ""
 	@echo "Local Development:"
-	@echo "  make local          - Start backend and frontend locally"
+	@echo "  make local          - Start V2 · Coding Interview Practice (default)"
+	@echo "  make local-v2       - Start V2 · Coding Interview Practice"
+	@echo "  make local-v1       - Start V1 · Code Runner (original)"
 	@echo "  make local-stop     - Stop local processes"
-	@echo "  make test           - Run unit and integration tests"
+	@echo "  make build          - Build the V2 frontend"
+	@echo "  make test           - Run API and practice tests"
+	@echo "  make test-live      - Smoke test a running local backend"
 	@echo ""
-	@echo "Docker Compose:"
+	@echo "Docker Compose (V2):"
 	@echo "  make up             - Start services with docker-compose (detached)"
 	@echo "  make down           - Stop and remove docker-compose services"
 	@echo "  make logs           - Follow docker-compose logs"
-	@echo ""
-	@echo "Docker:"
-	@echo "  make docker-stop    - Stop individual Docker containers"
 
-local:
-	@echo "Starting local services..."
-	@cd backend-python && ./venv/bin/python3 app.py & \
-	 cd frontend && npm run dev
+local-v1: APP := $(V1)
+local-v1: EXTRA_IMPORT := , sklearn
+local local-v1 local-v2:
+	@if lsof -nP -iTCP:3101 -iTCP:3102 -sTCP:LISTEN; then \
+	  echo "Ports 3101 or 3102 are already in use. Check the processes above before restarting."; \
+	  exit 1; \
+	fi
+	@echo "Starting $(APP)..."
+	@test -x $(APP)/backend-python/venv/bin/python || python3 -m venv $(APP)/backend-python/venv
+	@cd $(APP)/backend-python && (./venv/bin/python -c "import flask, google.genai, chromadb, llama_index.core$(EXTRA_IMPORT)" 2>/dev/null || ./venv/bin/python -m pip install -r requirements.txt)
+	@test -x $(APP)/frontend/node_modules/.bin/vite || npm --prefix $(APP)/frontend ci
+	@(cd $(APP)/backend-python && exec ./venv/bin/python -m flask --app app run --debug --host 127.0.0.1 --port 3102) & backend_pid=$$!; \
+	 trap 'kill $$backend_pid 2>/dev/null || true' EXIT INT TERM; \
+	 cd $(APP)/frontend && npm run dev -- --host 127.0.0.1 --strictPort
 
 local-stop:
 	@echo "Stopping local services..."
-	@lsof -ti :3102 | xargs kill 2>/dev/null || true
-	@lsof -ti :3101 | xargs kill 2>/dev/null || true
-	@pkill -f "python3 app.py" 2>/dev/null || true
+	@lsof -tiTCP:3101 -iTCP:3102 -sTCP:LISTEN | xargs kill 2>/dev/null || true
 	@echo "✓ Stopped: Flask backend and Frontend"
 
 up:
@@ -46,9 +56,11 @@ down:
 logs:
 	@docker compose logs -f
 
+build:
+	@npm --prefix $(V2)/frontend run build
+
 test:
-	@echo "Running pytest unit tests..."
-	@cd backend-python && source ../venv/bin/activate && pytest tests/test_api.py -v
-	@echo ""
-	@echo "Running integration tests..."
-	@./backend-python/tests/test_api.sh http://localhost:3102
+	@cd $(V2)/backend-python && ./venv/bin/python -m pytest tests/test_api.py -q
+
+test-live:
+	@bash $(V2)/backend-python/tests/test_api.sh http://localhost:3102
