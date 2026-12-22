@@ -165,6 +165,10 @@
 .case-results header { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
 .case-results h2 { font-size: 1.15rem; }
 .case-results time { color: var(--muted); font-size: .8rem; }
+.finish-problem { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:.5rem; width:100%; margin-top:.4rem; padding:.65rem; border-radius:.65rem; background:var(--tint); }
+.finish-problem strong { display:flex; align-items:center; gap:.4rem; color:var(--deep); font-size:.9rem; }
+.finish-problem button { padding:.55rem .8rem; }
+.finish-problem .secondary { background:white; }
 .case-results details { padding: .85rem 0; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
 .case-results summary { font-size: .95rem; }
 .case-results summary span { font-weight: 700; margin-right: .3rem; color: var(--muted); }

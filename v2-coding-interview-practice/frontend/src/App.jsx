@@ -136,6 +136,7 @@ function Practice({ problem, pattern, back, settings, picker, drafts, record, up
   const [busy, setBusy] = useState('')
   const [error, setError] = useState('')
   const editor = useRef(null)
+  const completed = record?.status === 'Completed'
   const hasCode = Boolean(code.trim()) && code.trim() !== problem.starter.trim()
   const sample = problem.cases[0]
   const context = [
@@ -272,7 +273,8 @@ function Practice({ problem, pattern, back, settings, picker, drafts, record, up
       </section>
 
       {tool !== 'code' && <section className="runner-panel runner-detail" aria-label="Learning tools">
-        {tool === 'tests' && <CaseResults problem={problem} output={currentOutput} running={busy === 'run'} />}
+        {tool === 'tests' && <CaseResults problem={problem} output={currentOutput} running={busy === 'run'}
+          completed={completed} onFinish={() => update({ status: 'Completed' })} onBack={back} />}
         {tool === 'coaching' && <Suspense fallback={<p>Loading Coach…</p>}>
           <CoachPanel key={problem.number} problem={problem} conversation={conversation} busy={busy}
             question={question} setQuestion={setQuestion} ask={askQuestion} error={coachError}

@@ -61,7 +61,7 @@ Use this as a trusted local demo. The Python runner launches a child process wit
 
 1. Choose **Hash maps & sets** and step through the example. Open **Contains Duplicate**.
 2. Write a function in the editor. **Cases (10)** shows the inputs, expected results and why each example matters. **Run** checks all ten and expands failures.
-3. Set your confidence and mark the exercise **Completed** when ready. Progress is local to this browser. Code drafts stay in this browser tab for the session.
+3. After all ten cases pass, select **Finish problem** in the results to log completion. You can also set **Progress** to **Completed** manually. You can rate your confidence separately or change **Progress** back to **Started** to reopen the exercise. Progress is local to this browser. Code drafts stay in this browser tab for the session.
 4. Try **Pattern quiz**. Each round mixes four exercise statements with three other scenarios. Review missed patterns from the score screen.
 
 The built-in exercises and quiz need no API key. To use the Coach, request a solution or load another problem, enter a Gemini API key in **AI settings**. The browser keeps the key in session storage. AI requests send the relevant content to Gemini via Flask. The backend records model prompts and responses in its local observability database.
